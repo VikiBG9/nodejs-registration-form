@@ -1,26 +1,44 @@
 const { showHomePage } = require("./controllers/homePageController");
-const { showRegisterPage } = require("./controllers/registerPageController");
-const { showLoginPage } = require("./controllers/loginPageController");
+const { showRegisterPage, handleRegisterSubmit, } = require("./controllers/registerPageController");
+const { showLoginPage, handleLoginSubmit, } = require("./controllers/loginPageController");
 const { sendHtml } = require("./utils/response");
+const { handleLogout } = require("./controllers/logoutController");
+const { showProfilePage } = require("./controllers/profilePageController");
 
-function handleRequest(req, res) {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+async function handleRequest(req, res) {
+    const url = new URL(req.url, `http://${req.headers.host}`);
 
-  if (req.method === "GET" && url.pathname === "/") {
-    return showHomePage(req, res);
-  }
+    if (req.method === "GET" && url.pathname === "/") {
+        return showHomePage(req, res);
+    }
 
-  if (req.method === "GET" && url.pathname === "/register") {
-    return showRegisterPage(req, res);
-  }
+    if (req.method === "GET" && url.pathname === "/register") {
+        return showRegisterPage(req, res);
+    }
 
-  if (req.method === "GET" && url.pathname === "/login") {
-    return showLoginPage(req, res);
-  }
+    if (req.method === "POST" && url.pathname === "/register") {
+        return handleRegisterSubmit(req, res);
+    }
 
-  return sendHtml(res, 404, "<h1>404 - Page not found</h1>");
+    if (req.method === "GET" && url.pathname === "/login") {
+        return showLoginPage(req, res);
+    }
+
+    if (req.method === "POST" && url.pathname === "/login") {
+        return handleLoginSubmit(req, res);
+    }
+
+    if (req.method === "GET" && url.pathname === "/profile") {
+        return showProfilePage(req, res);
+    }
+
+    if (req.method === "POST" && url.pathname === "/logout") {
+        return handleLogout(req, res);
+    }
+
+    return sendHtml(res, 404, "<h1>404 - Page not found</h1>");
 }
 
 module.exports = {
-  handleRequest,
+    handleRequest,
 };

@@ -19,5 +19,8 @@
   "bugs": {
     "url": "https://github.com/VikiBG9/nodejs-registration-form/issues"
   },
-  "homepage": "https://github.com/VikiBG9/nodejs-registration-form#readme"
+  "homepage": "https://github.com/VikiBG9/nodejs-registration-form#readme",
+  "dependencies": {
+    "pg": "^8.22.0"
+  }
 }

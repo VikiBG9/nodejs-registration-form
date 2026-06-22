@@ -20,8 +20,18 @@ function clearSessionCookie() {
     return "session_token=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0";
 }
 
+function createCaptchaCookie(token) {
+    return `captcha_token=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=300`;
+}
+
+function clearCaptchaCookie() {
+    return "captcha_token=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0";
+}
+
 module.exports = {
     parseCookies,
     createSessionCookie,
     clearSessionCookie,
+    createCaptchaCookie,
+    clearCaptchaCookie,
 };

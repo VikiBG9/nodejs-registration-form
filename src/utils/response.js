@@ -1,5 +1,5 @@
-function sendHtml(res, statusCode, html) {
-    res.writeHead(statusCode, { "Content-Type": "text/html; charset=utf-8", });
+function sendHtml(res, statusCode, html, headers = {}) {
+    res.writeHead(statusCode, { "Content-Type": "text/html; charset=utf-8", ...headers, });
 
     res.end(html);
 };

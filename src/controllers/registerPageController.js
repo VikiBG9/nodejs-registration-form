@@ -4,6 +4,8 @@ const { escapeHtml } = require("../utils/escapeHtml");
 const { validateRegistrationData } = require("../validation/userValidation");
 const { hashPassword } = require("../utils/passwordUtils");
 const { createUser } = require("../repositories/userRepository");
+const { parseCookies, createCaptchaCookie, clearCaptchaCookie } = require("../utils/cookies");
+const { createCaptchaChallenge, validateCaptchaAnswer, } = require("../services/captchaService");
 
 function renderErrorList(errors) {
     const allErrors = Object.values(errors || {}).flat();
@@ -22,7 +24,7 @@ function renderErrorList(errors) {
   `;
 }
 
-function renderRegisterPage(errors = {}, values = {}) {
+function renderRegisterPage(errors = {}, values = {}, captchaQuestion = "") {
     return `
     <!DOCTYPE html>
     <html>
@@ -50,6 +52,9 @@ function renderRegisterPage(errors = {}, values = {}) {
           <label>Confirm password:</label><br>
           <input type="password" name="confirmPassword"><br><br>
 
+          <label>CAPTCHA: ${escapeHtml(captchaQuestion)}</label><br>
+          <input type="text" name="captchaAnswer"><br><br>
+
           <button type="submit">Register</button>
         </form>
 
@@ -59,19 +64,41 @@ function renderRegisterPage(errors = {}, values = {}) {
   `;
 }
 
-function showRegisterPage(req, res) {
-    return sendHtml(res, 200, renderRegisterPage());
+async function showRegisterPage(req, res) {
+    const captcha = await createCaptchaChallenge();
+
+    return sendHtml(res, 200, renderRegisterPage({}, {}, captcha.question), { "Set-Cookie": createCaptchaCookie(captcha.token) });
 }
 
 async function handleRegisterSubmit(req, res) {
     const formData = await parseFormData(req);
     const validationResult = validateRegistrationData(formData);
+    const cookies = parseCookies(req);
+
+    const captchaIsValid = await validateCaptchaAnswer(
+        cookies.captcha_token,
+        formData.captchaAnswer
+    );
+
+    if (!captchaIsValid) {
+        validationResult.isValid = false;
+        validationResult.errors.captcha = ["CAPTCHA answer is incorrect or expired."];
+    }
 
     if (!validationResult.isValid) {
+        const newCaptcha = await createCaptchaChallenge();
+
         return sendHtml(
             res,
             400,
-            renderRegisterPage(validationResult.errors, validationResult.values)
+            renderRegisterPage(
+                validationResult.errors,
+                validationResult.values,
+                newCaptcha.question
+            ),
+            {
+                "Set-Cookie": createCaptchaCookie(newCaptcha.token),
+            }
         );
     }
 
@@ -100,10 +127,14 @@ async function handleRegisterSubmit(req, res) {
                     <p><a href="/login">Go to login</a></p>
                 </body>
             </html>
-            `
+            `,
+            {
+                "Set-Cookie": clearCaptchaCookie(),
+            }
         );
     } catch (error) {
         if (error.code === "23505") {
+            const newCaptcha = await createCaptchaChallenge();
             return sendHtml(
                 res,
                 400,
@@ -111,8 +142,12 @@ async function handleRegisterSubmit(req, res) {
                     {
                         email: ["This email is already registered."],
                     },
-                    validationResult.values
-                )
+                    validationResult.values,
+                    newCaptcha.question
+                ),
+                {
+                    "Set-Cookie": createCaptchaCookie(newCaptcha.token),
+                }
             );
         }
 

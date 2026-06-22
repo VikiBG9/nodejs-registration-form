@@ -1,0 +1,23 @@
+{
+  "name": "nodejs-registration-form",
+  "version": "1.0.0",
+  "description": "Registration web app built with Node.js without a web framework, including authentication, validation, CAPTCHA, database storage and unit tests.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VikiBG9/nodejs-registration-form.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/VikiBG9/nodejs-registration-form/issues"
+  },
+  "homepage": "https://github.com/VikiBG9/nodejs-registration-form#readme"
+}

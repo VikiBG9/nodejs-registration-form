@@ -31,7 +31,48 @@ async function findUserByEmail(email) {
     return result.rows[0] || null;
 }
 
+async function findUserByIdWithPassword(userId) {
+    const query = `
+        SELECT id, email, first_name, last_name, password_hash
+        FROM users
+        WHERE id = $1
+    `;
+
+    const result = await pool.query(query, [userId]);
+
+    return result.rows[0] || null;
+}
+
+async function updateUserNames(userId, firstName, lastName) {
+    const query = `
+        UPDATE users
+        SET first_name = $1,
+            last_name = $2,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $3
+        RETURNING id, email, first_name, last_name
+    `;
+
+    const result = await pool.query(query, [firstName, lastName, userId]);
+
+    return result.rows[0];
+}
+
+async function updateUserPassword(userId, passwordHash) {
+    const query = `
+        UPDATE users
+        SET password_hash = $1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2
+    `;
+
+    await pool.query(query, [passwordHash, userId]);
+}
+
 module.exports = {
     createUser,
     findUserByEmail,
+    findUserByIdWithPassword,
+    updateUserNames,
+    updateUserPassword,
 };

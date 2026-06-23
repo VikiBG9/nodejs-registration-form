@@ -1,2 +1,157 @@
-# nodejs-registration-form
-Registration web app built with Node.js without a web framework, including authentication, validation, CAPTCHA, database storage and unit tests.
+# Node.js Registration Form
+
+Client-server уеб приложение за регистрация на потребители, направено с **Node.js**, без използване на web framework.
+
+## Използвани технологии
+
+В проекта използвах:
+
+- **Node.js** - за backend частта
+- **Вградения `http` модул на Node.js** - за създаване на HTTP сървър без web framework
+- **PostgreSQL** - релационна база данни
+- **pg** - библиотека за връзка между Node.js и PostgreSQL
+- **dotenv** - за зареждане на настройки от `.env` файл
+- **crypto** - за хеширане на пароли и генериране на случайни токени
+- **HTML и CSS** - за web interface частта
+- **Node.js built-in test runner** - за unit тестовете
+- **node:assert** - за проверките в тестовете
+
+## Регистрация
+
+При регистрация потребителят попълва email, име, фамилия, парола, потвърждение на паролата и CAPTCHA отговор. Данните първо се валидират на сървъра. Ако има грешки, формата се показва отново със съответните съобщения. Ако всичко е валидно, паролата се хешира и потребителят се записва в базата данни.
+
+Валидация - добавена е server-side валидация за:
+
+- задължителен email
+- правилен email формат
+- задължително име и фамилия
+- дължина на имената между 2 и 50 символа
+- позволени символи в имената
+- задължителна парола
+- минимална дължина на паролата 8 символа
+- поне една малка буква
+- поне една главна буква
+- поне една цифра
+- съвпадение между password и confirm password
+
+## Login / Logout
+
+При успешен login приложението първо проверява дали потребител с въведения email съществува в базата. След това въведената парола се сравнява със запазения password hash. Ако данните са правилни, се създава session token, който се записва в базата данни, а към браузъра се изпраща `HttpOnly` cookie. Така потребителят остава логнат, без паролата или друга чувствителна информация да се пази в браузъра.
+
+При logout session записът се изтрива от базата и cookie-то се изчиства.
+
+## Profile страница
+
+След login потребителят има достъп до защитена profile страница. В нея може да види своето име, фамилия и имейл, да промени името и фамилията си, да промени паролата си и да излезе от профила. Ако потребителят не е логнат, при опит за достъп до profile страницата се пренасочва към тази за login.
+
+## CAPTCHA
+
+CAPTCHA-та е реализирана като математическа задача, генерирана от приложението. Правилният отговор се пази на сървъра в базата данни заедно със случаен token. Token-ът се изпраща към браузъра чрез `HttpOnly` cookie. При изпращане на формата приложението сравнява въведения отговор със запазения отговор и след проверката CAPTCHA записът се изтрива.
+
+## База данни
+
+Проектът използва PostgreSQL. Основните таблици са `users`, `sessions` и `capchas`. SQL скриптът за създаване на таблиците се намира в `src/db/schema.sql`. Данните на потребителите се записват в базата данни. Преди записване паролата се хешира чрез `crypto.scrypt` и случаен salt.
+
+## Стартиране на приложението
+
+За да се стартира проектът, първо трябва да се създаде `.env` файл в главната папка на проекта. В него се описват настройките за връзка с PostgreSQL базата данни.
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=reg_app
+DB_USER=postgres
+DB_PASSWORD=postgres_password
+```
+
+След това се инсталират нужните dependencies чрез командата:
+
+```bash
+npm install
+```
+
+Преди да се стартира приложението, трябва да има създадена PostgreSQL база данни. Таблиците могат да се създадат чрез SQL скрипта, който се намира в:
+
+```text
+src/db/tables.sql
+```
+
+След като базата е подготвена и dependencies са инсталирани, приложението се стартира с:
+
+```bash
+npm start
+```
+
+След стартиране уеб приложението е достъпно на адрес:
+
+```text
+http://localhost:3000
+```
+
+## Unit тестове
+
+Добавени са unit тестове за основната логика. Те проверяват валидацията на имейл, имена и парола, хеширането и проверката на пароли, работата с cookies и helper функциите. Тестовете са написани с вградения test runner на Node.js.
+
+<img width="1335" height="664" alt="Екранна снимка 2026-06-23 144034" src="https://github.com/user-attachments/assets/649dfc3c-e006-4af9-a62b-e371333c53dd" />
+<img width="1119" height="437" alt="Екранна снимка 2026-06-23 144051" src="https://github.com/user-attachments/assets/757fb43c-ef74-4b39-a7b6-47e48fbbb610" />
+
+
+## Основни файлове
+
+`src/server.js` - създава HTTP сървъра чрез вградения `http` модул на Node.js и стартира приложението на port `3000`.
+
+`src/router.js` - съдържа routing-а. Проверява HTTP метода и URL path-а и извиква правилния controller.
+
+### `src/controllers/`
+
+- `homePageController.js` - начална страница
+- `registerPageController.js` - страница за регистрация
+- `loginPageController.js` - login страница
+- `profilePageController.js` - profile страница
+- `logoutController.js` - logout логика
+
+### `src/db/`
+
+Файловете, свързани с базата данни.
+
+- `connection.js` - създава връзка към PostgreSQL
+- `tables.sql` - SQL скрипт за таблиците
+
+### `src/repositories/`
+
+Функциите, които работят с базата данни.
+
+- `userRepository.js` - операции с потребители
+- `sessionRepository.js` - операции със сесии
+- `captchaRepository.js` - операции с CAPTCHA записи
+
+### `src/services/`
+
+- `authService.js` - проверява текущия логнат потребител
+- `captchaService.js` - създава и валидира CAPTCHA
+
+### `src/utils/`
+
+- `cookies.js` - създаване и работа с cookies
+- `escapeHtml.js` - escaping на данни въведени от потребителя преди показване в самата страница
+- `layout.js` - общ HTML layout и CSS
+- `passwordUtils.js` - хеширане и проверка на пароли
+- `request.js` - parse-ване на POST данните
+- `response.js` - изпращане на HTML response и redirect
+
+`src/validation/dataValidation.js` - съдържа логиката за валидация при регистрация.
+
+`tests/` - unit тестовете за основната логика.
+
+## Използвани готови функции и библиотеки
+
+- `http.createServer()` - за HTTP сървъра
+- `URL` - за parse-ване на request URL
+- `URLSearchParams` - за parse-ване на form data
+- `crypto.randomBytes()` - за salt, session token и CAPTCHA token
+- `crypto.scrypt()` - за хеширане на пароли
+- `crypto.timingSafeEqual()` - за сравнение на password hash
+- `pg.Pool` - за връзка с PostgreSQL
+- `dotenv.config()` - за зареждане на `.env` настройки
+- `node:test` - за unit тестове
+- `node:assert` - за assertions в тестовете

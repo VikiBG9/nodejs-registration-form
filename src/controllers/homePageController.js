@@ -1,25 +1,18 @@
 const { sendHtml } = require("../utils/response");
+const { renderPage } = require("../utils/layout");
 
 function showHomePage(req, res) {
-    const html = `
-    <!DOCTYPE html>
-    <html>
-        <head>
-            <title>Homepage</title>
-        </head>
-    <body>
-        <h1>Welcome to the Home Page</h1>
-        <p>Vanilla Node.js web application</p>
+    const content = `
+        <h1>Registration Form</h1>
+        <p>This is the home page! Register or Login to access your account.</p>
 
-        <nav>
-            <a href="/register">Register</a>
-            <a href="/login">Login</a>
-        </nav>
-    </body>
-    </html>
+        <div class="nav-links">
+            <a class="button-link" href="/register">Register</a>
+            <a class="button-link" href="/login">Login</a>
+        </div>
     `;
 
-    return sendHtml(res, 200, html);
+    return sendHtml(res, 200, renderPage("Home", content));
 }
 
 module.exports = { showHomePage, };

@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const { Pool } = require("pg");
 
 const pool = new Pool({
@@ -5,7 +7,7 @@ const pool = new Pool({
     port: process.env.DB_PORT || 5432,
     database: process.env.DB_NAME || "reg_app",
     user: process.env.DB_USER || "postgres",
-    password: process.env.DB_PASSWORD || "159789321881vV",
+    password: process.env.DB_PASSWORD,
 });
 
 module.exports = {

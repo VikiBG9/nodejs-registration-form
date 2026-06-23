@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "coverage": "node --test --experimental-test-coverage"
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/**/*.js --test-coverage-exclude=tests/**/*.js --test-coverage-exclude=src/db/connection.js"
   },
   "repository": {
     "type": "git",
@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/VikiBG9/nodejs-registration-form#readme",
   "dependencies": {
+    "dotenv": "^17.4.2",
     "pg": "^8.22.0"
   }
 }

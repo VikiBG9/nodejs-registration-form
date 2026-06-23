@@ -1,17 +1,18 @@
 const { sendHtml, redirect } = require("../utils/response");
 const { escapeHtml } = require("../utils/escapeHtml");
 const { getCurrentUser } = require("../services/authService");
-const { validateName, validatePassword } = require("../validation/userValidation");
+const { validateName, validatePassword } = require("../validation/dataValidation");
 const { findUserByIdWithPassword, updateUserNames, updateUserPassword, } = require("../repositories/userRepository");
 const { hashPassword, verifyPassword } = require("../utils/passwordUtils");
 const { parseFormData } = require("../utils/request");
+const { renderPage } = require("../utils/layout");
 
 function renderMessage(message) {
     if (!message) {
         return "";
     }
 
-    return `<p style="color: green;">${escapeHtml(message)}</p>`;
+    return `<div class="success-box">${escapeHtml(message)}</div>`;
 }
 
 function renderErrors(errors) {
@@ -20,7 +21,7 @@ function renderErrors(errors) {
     }
 
     return `
-        <div style="color: red;">
+        <div class="error-box"">
             <ul>
                 ${errors.map((error) => `<li>${escapeHtml(error)}</li>`).join("")}
             </ul>
@@ -32,57 +33,49 @@ function renderProfilePage(user, options = {}) {
     const message = options.message || "";
     const errors = options.errors || [];
 
-    return `
-        <!DOCTYPE html>
-        <html>
-            <head>
-                <title>Profile</title>
-            </head>
-            <body>
-                <h1>Profile</h1>
+    const content = `
+        <h1>Profile</h1>
 
-                ${renderMessage(message)}
-                ${renderErrors(errors)}
+        ${renderMessage(message)}
+        ${renderErrors(errors)}
 
-                <p><strong>Email:</strong> ${escapeHtml(user.email)}</p>
+        <p><strong>First name:</strong> ${escapeHtml(user.first_name)}</p>
+        <p><strong>Last name:</strong> ${escapeHtml(user.last_name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(user.email)}</p>
 
-                <h2>Change names</h2>
+        <h2>Change names</h2>
 
-                <form method="POST" action="/profile/names">
-                    <label>First name:</label><br>
-                    <input type="text" name="firstName" value="${escapeHtml(user.first_name)}"><br><br>
+        <form method="POST" action="/profile/names">
+            <label>First name:</label>
+            <input type="text" name="firstName" value="${escapeHtml(user.first_name)}">
 
-                    <label>Last name:</label><br>
-                    <input type="text" name="lastName" value="${escapeHtml(user.last_name)}"><br><br>
+            <label>Last name:</label>
+            <input type="text" name="lastName" value="${escapeHtml(user.last_name)}">
 
-                    <button type="submit">Update names</button>
-                </form>
+            <button type="submit">Update names</button>
+        </form>
 
-                <h2>Change password</h2>
+        <h2>Change password</h2>
 
-                <form method="POST" action="/profile/password">
-                    <label>Current password:</label><br>
-                    <input type="password" name="currentPassword"><br><br>
+        <form method="POST" action="/profile/password">
+            <label>Current password:</label>
+            <input type="password" name="currentPassword">
 
-                    <label>New password:</label><br>
-                    <input type="password" name="newPassword"><br><br>
+            <label>New password:</label>
+            <input type="password" name="newPassword">
 
-                    <label>Confirm new password:</label><br>
-                    <input type="password" name="confirmNewPassword"><br><br>
+            <label>Confirm new password:</label>
+            <input type="password" name="confirmNewPassword">
 
-                    <button type="submit">Update password</button>
-                </form>
+            <button type="submit">Update password</button>
+        </form>
 
-                <br>
-
-                <form method="POST" action="/logout">
-                    <button type="submit">Logout</button>
-                </form>
-
-                <p><a href="/">Back to home</a></p>
-            </body>
-        </html>
+        <form class="logout-form" method="POST" action="/logout">
+            <button type="submit">Logout</button>
+        </form>
     `;
+
+    return renderPage("Profile", content);
 }
 
 async function showProfilePage(req, res) {

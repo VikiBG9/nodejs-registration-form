@@ -1,11 +1,12 @@
 const { sendHtml } = require("../utils/response");
 const { parseFormData } = require("../utils/request");
 const { escapeHtml } = require("../utils/escapeHtml");
-const { validateRegistrationData } = require("../validation/userValidation");
+const { validateRegistrationData } = require("../validation/dataValidation");
 const { hashPassword } = require("../utils/passwordUtils");
 const { createUser } = require("../repositories/userRepository");
 const { parseCookies, createCaptchaCookie, clearCaptchaCookie } = require("../utils/cookies");
 const { createCaptchaChallenge, validateCaptchaAnswer, } = require("../services/captchaService");
+const { renderPage } = require("../utils/layout");
 
 function renderErrorList(errors) {
     const allErrors = Object.values(errors || {}).flat();
@@ -15,17 +16,17 @@ function renderErrorList(errors) {
     }
 
     return `
-    <div style="color: red;">
-      <h3>Please fix the following errors:</h3>
-      <ul>
-        ${allErrors.map((error) => `<li>${escapeHtml(error)}</li>`).join("")}
-      </ul>
-    </div>
-  `;
+        <div class="error-box">
+            <strong>Please fix the following errors:</strong>
+            <ul>
+                ${allErrors.map((error) => `<li>${escapeHtml(error)}</li>`).join("")}
+            </ul>
+        </div>
+    `;
 }
 
 function renderRegisterPage(errors = {}, values = {}, captchaQuestion = "") {
-    return `
+    const content = `
     <!DOCTYPE html>
     <html>
       <head>
@@ -37,31 +38,41 @@ function renderRegisterPage(errors = {}, values = {}, captchaQuestion = "") {
         ${renderErrorList(errors)}
 
         <form method="POST" action="/register">
-          <label>Email:</label><br>
-          <input type="email" name="email" value="${escapeHtml(values.email || "")}"><br><br>
+          <label>Email:</label>
+          <input type="email" name="email" value="${escapeHtml(values.email || "")}">
 
-          <label>First name:</label><br>
-          <input type="text" name="firstName" value="${escapeHtml(values.firstName || "")}"><br><br>
+          <label>First name:</label>
+          <input type="text" name="firstName" value="${escapeHtml(values.firstName || "")}">
 
-          <label>Last name:</label><br>
-          <input type="text" name="lastName" value="${escapeHtml(values.lastName || "")}"><br><br>
+          <label>Last name:</label>
+          <input type="text" name="lastName" value="${escapeHtml(values.lastName || "")}">
 
-          <label>Password:</label><br>
-          <input type="password" name="password"><br><br>
+          <label>Password:</label>
+          <input type="password" name="password">
 
           <label>Confirm password:</label><br>
-          <input type="password" name="confirmPassword"><br><br>
+          <input type="password" name="confirmPassword">
 
-          <label>CAPTCHA: ${escapeHtml(captchaQuestion)}</label><br>
-          <input type="text" name="captchaAnswer"><br><br>
+          <label>CAPTCHA: ${escapeHtml(captchaQuestion)}</label>
+          <input type="text" name="captchaAnswer">
 
-          <button type="submit">Register</button>
+          <div class="form-actions">
+                <button type="submit">Register</button>
+          </div>
         </form>
 
-        <p><a href="/">Back to home</a></p>
+        <p class="small-link">
+            Already have an account? <a href="/login">Login here</a>
+        </p>
+
+        <p class="small-link">
+            <a href="/">Back to home</a>
+        </p>
       </body>
     </html>
   `;
+
+    return renderPage("Register", content);
 }
 
 async function showRegisterPage(req, res) {
@@ -112,22 +123,27 @@ async function handleRegisterSubmit(req, res) {
             passwordHash,
         });
 
+        const successContent = `
+            <h1>Registration successful</h1>
+
+            <div class="success-box">
+                Your account was created successfully.
+            </div>
+
+            <p>
+                User with email <strong>${escapeHtml(newUser.email)}</strong> was created.
+            </p>
+
+            <div class="nav-links">
+                <a class="button-link" href="/login">Go to login</a>
+                <a class="button-link" href="/">Back to home</a>
+            </div>
+        `;
+
         return sendHtml(
             res,
             201,
-            `
-            <!DOCTYPE html>
-            <html>
-                <head>
-                    <title>Registration successful</title>
-                </head>
-                <body>
-                    <h1>Registration successful</h1>
-                    <p>User with email ${escapeHtml(newUser.email)} was created.</p>
-                    <p><a href="/login">Go to login</a></p>
-                </body>
-            </html>
-            `,
+            renderPage("Registration successful", successContent),
             {
                 "Set-Cookie": clearCaptchaCookie(),
             }

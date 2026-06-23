@@ -5,36 +5,40 @@ const { findUserByEmail } = require("../repositories/userRepository");
 const { verifyPassword } = require("../utils/passwordUtils");
 const { createSession } = require("../repositories/sessionRepository");
 const { createSessionCookie } = require("../utils/cookies");
+const { renderPage } = require("../utils/layout");
 
 function renderLoginPage(error = "") {
-    const html = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>Login</title>
-      </head>
-      <body>
+    const content = `
         <h1>Login</h1>
-        ${error
-            ? `<p style="color:red;">${escapeHtml(error)}</p>`
-            : ""
+
+        ${
+            error
+                ? `<div class="error-box">${escapeHtml(error)}</div>`
+                : ""
         }
+
         <form method="POST" action="/login">
-          <label>Email:</label><br>
-          <input type="email" name="email"><br><br>
+            <label>Email:</label>
+            <input type="email" name="email">
 
-          <label>Password:</label><br>
-          <input type="password" name="password"><br><br>
+            <label>Password:</label>
+            <input type="password" name="password">
 
-          <button type="submit">Login</button>
+            <div class="form-actions">
+                <button type="submit">Login</button>
+            </div>
         </form>
 
-        <p><a href="/">Back to home</a></p>
-      </body>
-    </html>
-  `;
+        <p class="small-link">
+            No account yet? <a href="/register">Register here</a>
+        </p>
 
-    return html;
+        <p class="small-link">
+            <a href="/">Back to home</a>
+        </p>
+    `;
+
+    return renderPage("Login", content);
 }
 
 function showLoginPage(req, res) {
